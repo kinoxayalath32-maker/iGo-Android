@@ -1,0 +1,402 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Reusable Hardened Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+             request.auth.token.email == 'kinoxayalath32@gmail.com' &&
+             request.auth.token.email_verified == true;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidGroupCode(code) {
+      return code is string && code.size() == 6 && code.matches('^[A-Z0-9]{6}$');
+    }
+
+    function isGroupMember(groupId) {
+      return exists(/databases/$(database)/documents/groups/$(groupId)) &&
+             (request.auth.uid in get(/databases/$(database)/documents/groups/$(groupId)).data.memberUids);
+    }
+
+    function isGroupOwner(groupId) {
+      return exists(/databases/$(database)/documents/groups/$(groupId)) &&
+             get(/databases/$(database)/documents/groups/$(groupId)).data.ownerId == request.auth.uid;
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidUser(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 50 &&
+             data.shortId is string && data.shortId.size() >= 4 && data.shortId.size() <= 20 &&
+             (!('avatarData' in data) || (data.avatarData is string && data.avatarData.size() <= 300000)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time &&
+             data.lastActiveAt is timestamp && data.lastActiveAt <= request.time;
+    }
+
+    function isValidGroup(data) {
+      return isValidGroupCode(data.groupCode) &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             data.currency is string && data.currency in ['LAK', 'THB', 'USD'] &&
+             data.hasPassword is bool &&
+             (!('avatarData' in data) || (data.avatarData is string && data.avatarData.size() <= 300000)) &&
+             data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+             data.memberUids is list && data.memberUids.size() >= 1 && data.memberUids.size() <= 50 &&
+             data.memberUids[0] is string &&
+             data.memberCount is int && data.memberCount == data.memberUids.size() &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSecret(data) {
+      return data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+             data.passcode is string && data.passcode.size() >= 1 && data.passcode.size() <= 50 &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidJoinProof(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.passcode is string && data.passcode.size() >= 1 && data.passcode.size() <= 50 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidMember(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 50 &&
+             data.shortId is string && data.shortId.size() >= 4 && data.shortId.size() <= 20 &&
+             (!('avatarData' in data) || (data.avatarData is string && data.avatarData.size() <= 300000)) &&
+             data.role is string && data.role in ['OWNER', 'MEMBER'] &&
+             data.activeNow is bool &&
+             data.lastActiveAt is timestamp && data.lastActiveAt <= request.time &&
+             data.joinedAt is timestamp && data.joinedAt <= request.time;
+    }
+
+    function isValidExpense(data) {
+      return isValidGroupCode(data.groupId) &&
+             data.description is string && data.description.size() >= 1 && data.description.size() <= 120 &&
+             data.amount is number && data.amount > 0 && data.amount <= 1000000000000 &&
+             data.paidByUid is string && data.paidByUid.size() >= 1 && data.paidByUid.size() <= 128 &&
+             data.paidByName is string && data.paidByName.size() >= 1 && data.paidByName.size() <= 50 &&
+             (!('paidByAvatarData' in data) || (data.paidByAvatarData is string && data.paidByAvatarData.size() <= 300000)) &&
+             data.participantUids is list && data.participantUids.size() >= 1 && data.participantUids.size() <= 50 &&
+             data.participantUids[0] is string &&
+             data.allocations is list && data.allocations.size() >= 1 && data.allocations.size() <= 50 &&
+             (!('receiptData' in data) || (data.receiptData is string && data.receiptData.size() <= 600000)) &&
+             data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidRemainderStat(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.opportunityCount is int && data.opportunityCount >= 0 &&
+             data.receivedUnits is int && data.receivedUnits >= 0 &&
+             data.lastReceivedAt is int && data.lastReceivedAt >= 0 &&
+             data.rotationOrder is int && data.rotationOrder >= 0 &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCalculationHistory(data, groupId) {
+      return data.expenseId is string && data.expenseId.size() >= 1 && data.expenseId.size() <= 128 &&
+             data.groupCode == groupId &&
+             data.originalAmount is number && data.originalAmount > 0 &&
+             data.totalMinorUnits is int && data.totalMinorUnits > 0 &&
+             data.minorUnitsPerMajor is int && data.minorUnitsPerMajor > 0 &&
+             data.currency is string && data.currency in ['LAK', 'THB', 'USD'] &&
+             data.participantUids is list && data.participantUids.size() >= 1 && data.participantUids.size() <= 50 &&
+             data.baseMinorUnits is int && data.baseMinorUnits >= 0 &&
+             data.remainderMinorUnits is int && data.remainderMinorUnits >= 0 &&
+             data.allocationsSummary is string && data.allocationsSummary.size() <= 4000 &&
+             data.calculatedAt is timestamp && data.calculatedAt <= request.time;
+    }
+
+    function isValidSettlement(data, groupId) {
+      return data.groupId == groupId &&
+             data.fromUid is string && data.fromUid.size() >= 1 && data.fromUid.size() <= 128 &&
+             data.fromName is string && data.fromName.size() >= 1 && data.fromName.size() <= 50 &&
+             (!('fromAvatarData' in data) || (data.fromAvatarData is string && data.fromAvatarData.size() <= 300000)) &&
+             data.toUid is string && data.toUid.size() >= 1 && data.toUid.size() <= 128 &&
+             data.toName is string && data.toName.size() >= 1 && data.toName.size() <= 50 &&
+             (!('toAvatarData' in data) || (data.toAvatarData is string && data.toAvatarData.size() <= 300000)) &&
+             data.fromUid != data.toUid &&
+             data.amount is number && data.amount > 0 && data.amount <= 1000000000000 &&
+             (!('receiptData' in data) || (data.receiptData is string && data.receiptData.size() <= 600000)) &&
+             data.note is string && data.note.size() <= 200 &&
+             data.status is string && data.status in ['PENDING', 'APPROVED', 'REJECTED'] &&
+             data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // 4. Collection Rules
+    match /users/{userId} {
+      // Only the profile owner or the verified admin can read/list user records
+      allow get, list: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'shortId', 'createdAt', 'updatedAt', 'lastActiveAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'shortId', 'avatarData', 'createdAt', 'updatedAt', 'lastActiveAt']) &&
+                       isValidUser(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidUser(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().shortId == existing().shortId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'avatarData', 'updatedAt', 'lastActiveAt']);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    match /groups/{groupId} {
+      // Single-doc get by exact 6-char Group ID for uniqueness check & joining (no password stored here);
+      // list strictly scoped to memberUids (or verified admin).
+      allow get: if isSignedIn() && isValidGroupCode(groupId);
+      allow list: if isSignedIn() && ((request.auth.uid in resource.data.memberUids) || isAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidGroupCode(groupId) &&
+                       incoming().groupCode == groupId &&
+                       incoming().ownerId == request.auth.uid &&
+                       incoming().memberUids.size() == 1 &&
+                       incoming().memberUids[0] == request.auth.uid &&
+                       incoming().memberCount == 1 &&
+                       incoming().keys().hasAll(['groupCode', 'name', 'currency', 'hasPassword', 'ownerId', 'memberUids', 'memberCount', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['groupCode', 'name', 'currency', 'hasPassword', 'avatarData', 'ownerId', 'memberUids', 'memberCount', 'createdAt', 'updatedAt']) &&
+                       isValidGroup(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidGroupCode(groupId) &&
+                       isValidGroup(incoming()) &&
+                       incoming().groupCode == existing().groupCode &&
+                       incoming().ownerId == existing().ownerId &&
+                       incoming().hasPassword == existing().hasPassword &&
+                       incoming().createdAt == existing().createdAt && (
+                         // Action 1: Owner updates group name, currency, or avatarData
+                         (request.auth.uid == existing().ownerId &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'currency', 'avatarData', 'updatedAt'])) ||
+                         // Action 2: Current member updates activity timestamp
+                         ((request.auth.uid in existing().memberUids) &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['updatedAt'])) ||
+                         // Action 3: New user joins the group (with verified joinProof if password-protected)
+                         (!(request.auth.uid in existing().memberUids) &&
+                          (request.auth.uid in incoming().memberUids) &&
+                          incoming().memberUids.hasAll(existing().memberUids) &&
+                          incoming().memberUids.size() == existing().memberUids.size() + 1 &&
+                          incoming().memberCount == incoming().memberUids.size() &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'memberCount', 'updatedAt']) &&
+                          (!existing().hasPassword ||
+                            (existsAfter(/databases/$(database)/documents/groups/$(groupId)/joinProofs/$(request.auth.uid)) &&
+                             getAfter(/databases/$(database)/documents/groups/$(groupId)/joinProofs/$(request.auth.uid)).data.passcode ==
+                               get(/databases/$(database)/documents/groups/$(groupId)/private/secret).data.passcode))) ||
+                         // Action 4: Non-owner member leaves the group
+                         ((request.auth.uid in existing().memberUids) &&
+                          request.auth.uid != existing().ownerId &&
+                          !(request.auth.uid in incoming().memberUids) &&
+                          existing().memberUids.hasAll(incoming().memberUids) &&
+                          incoming().memberUids.size() == existing().memberUids.size() - 1 &&
+                          incoming().memberCount == incoming().memberUids.size() &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'memberCount', 'updatedAt'])) ||
+                         // Action 5: Owner removes a non-owner member from the group
+                         (request.auth.uid == existing().ownerId &&
+                          (existing().ownerId in incoming().memberUids) &&
+                          existing().memberUids.hasAll(incoming().memberUids) &&
+                          incoming().memberUids.size() == existing().memberUids.size() - 1 &&
+                          incoming().memberCount == incoming().memberUids.size() &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'memberCount', 'updatedAt']))
+                       );
+
+      allow delete: if isSignedIn() && isValidGroupCode(groupId) && request.auth.uid == existing().ownerId;
+
+      match /private/{secretDocId} {
+        allow get: if isSignedIn() && isValidGroupCode(groupId) && secretDocId == 'secret' && isGroupMember(groupId);
+        allow list: if false;
+        allow create, update: if isSignedIn() &&
+                                 isValidGroupCode(groupId) &&
+                                 secretDocId == 'secret' &&
+                                 incoming().ownerId == request.auth.uid &&
+                                 incoming().keys().hasAll(['ownerId', 'passcode', 'updatedAt']) &&
+                                 incoming().keys().hasOnly(['ownerId', 'passcode', 'updatedAt']) &&
+                                 isValidSecret(incoming()) &&
+                                 getAfter(/databases/$(database)/documents/groups/$(groupId)).data.ownerId == request.auth.uid;
+        allow delete: if isSignedIn() && isValidGroupCode(groupId) && isGroupOwner(groupId);
+      }
+
+      match /joinProofs/{userId} {
+        allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+        allow list: if false;
+        allow create, update: if isSignedIn() &&
+                                 isValidGroupCode(groupId) &&
+                                 isValidId(userId) &&
+                                 request.auth.uid == userId &&
+                                 incoming().userId == request.auth.uid &&
+                                 incoming().keys().hasAll(['userId', 'passcode', 'createdAt']) &&
+                                 incoming().keys().hasOnly(['userId', 'passcode', 'createdAt']) &&
+                                 isValidJoinProof(incoming()) &&
+                                 exists(/databases/$(database)/documents/groups/$(groupId)/private/secret) &&
+                                 incoming().passcode == get(/databases/$(database)/documents/groups/$(groupId)/private/secret).data.passcode;
+        allow delete: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isGroupOwner(groupId));
+      }
+
+      match /members/{memberId} {
+        allow get, list: if isSignedIn() && isValidGroupCode(groupId) && isGroupMember(groupId);
+
+        allow create: if isSignedIn() &&
+                         isValidGroupCode(groupId) &&
+                         isValidId(memberId) &&
+                         request.auth.uid == memberId &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'displayName', 'shortId', 'role', 'activeNow', 'lastActiveAt', 'joinedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'displayName', 'shortId', 'avatarData', 'role', 'activeNow', 'lastActiveAt', 'joinedAt']) &&
+                         isValidMember(incoming()) &&
+                         (request.auth.uid in getAfter(/databases/$(database)/documents/groups/$(groupId)).data.memberUids) &&
+                         ((incoming().role == 'OWNER' && getAfter(/databases/$(database)/documents/groups/$(groupId)).data.ownerId == request.auth.uid) ||
+                          (incoming().role == 'MEMBER' && getAfter(/databases/$(database)/documents/groups/$(groupId)).data.ownerId != request.auth.uid));
+
+        allow update: if isSignedIn() &&
+                         isValidGroupCode(groupId) &&
+                         isValidId(memberId) &&
+                         isGroupMember(groupId) &&
+                         request.auth.uid == memberId &&
+                         isValidMember(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().shortId == existing().shortId &&
+                         incoming().role == existing().role &&
+                         incoming().joinedAt == existing().joinedAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'avatarData', 'activeNow', 'lastActiveAt']);
+
+        allow delete: if isSignedIn() &&
+                         isValidGroupCode(groupId) &&
+                         isValidId(memberId) &&
+                         (request.auth.uid == memberId || isGroupOwner(groupId));
+      }
+
+      match /expenses/{expenseId} {
+        allow get, list: if isSignedIn() && isValidGroupCode(groupId) && isGroupMember(groupId);
+
+        allow create: if isSignedIn() &&
+                         isValidGroupCode(groupId) &&
+                         isValidId(expenseId) &&
+                         isGroupMember(groupId) &&
+                         incoming().groupId == groupId &&
+                         incoming().createdByUid == request.auth.uid &&
+                         incoming().keys().hasAll(['groupId', 'description', 'amount', 'paidByUid', 'paidByName', 'participantUids', 'allocations', 'createdByUid', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['groupId', 'description', 'amount', 'paidByUid', 'paidByName', 'paidByAvatarData', 'participantUids', 'allocations', 'receiptData', 'createdByUid', 'createdAt', 'updatedAt']) &&
+                         isValidExpense(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidGroupCode(groupId) &&
+                         isValidId(expenseId) &&
+                         isGroupMember(groupId) &&
+                         (request.auth.uid == existing().createdByUid ||
+                          request.auth.uid == existing().paidByUid ||
+                          isGroupOwner(groupId)) &&
+                         isValidExpense(incoming()) &&
+                         incoming().groupId == existing().groupId &&
+                         incoming().createdByUid == existing().createdByUid &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['description', 'amount', 'paidByUid', 'paidByName', 'paidByAvatarData', 'participantUids', 'allocations', 'receiptData', 'updatedAt']);
+
+        allow delete: if isSignedIn() &&
+                         isValidGroupCode(groupId) &&
+                         isValidId(expenseId) &&
+                         isGroupMember(groupId) &&
+                         (request.auth.uid == existing().createdByUid ||
+                          request.auth.uid == existing().paidByUid ||
+                          isGroupOwner(groupId));
+      }
+
+      match /remainderStats/{memberId} {
+        allow get, list: if isSignedIn() && isValidGroupCode(groupId) && isGroupMember(groupId);
+
+        allow create, update: if isSignedIn() &&
+                                 isValidGroupCode(groupId) &&
+                                 isValidId(memberId) &&
+                                 isGroupMember(groupId) &&
+                                 incoming().userId == memberId &&
+                                 incoming().keys().hasAll(['userId', 'opportunityCount', 'receivedUnits', 'lastReceivedAt', 'rotationOrder', 'updatedAt']) &&
+                                 incoming().keys().hasOnly(['userId', 'opportunityCount', 'receivedUnits', 'lastReceivedAt', 'rotationOrder', 'updatedAt']) &&
+                                 isValidRemainderStat(incoming());
+
+        allow delete: if isSignedIn() && isValidGroupCode(groupId) && isGroupMember(groupId);
+      }
+
+      match /calculationHistory/{historyId} {
+        allow get, list: if isSignedIn() && isValidGroupCode(groupId) && isGroupMember(groupId);
+
+        allow create: if isSignedIn() &&
+                         isValidGroupCode(groupId) &&
+                         isValidId(historyId) &&
+                         isGroupMember(groupId) &&
+                         incoming().keys().hasAll(['expenseId', 'groupCode', 'originalAmount', 'totalMinorUnits', 'minorUnitsPerMajor', 'currency', 'participantUids', 'baseMinorUnits', 'remainderMinorUnits', 'allocationsSummary', 'calculatedAt']) &&
+                         incoming().keys().hasOnly(['expenseId', 'groupCode', 'originalAmount', 'totalMinorUnits', 'minorUnitsPerMajor', 'currency', 'participantUids', 'baseMinorUnits', 'remainderMinorUnits', 'allocationsSummary', 'calculatedAt']) &&
+                         isValidCalculationHistory(incoming(), groupId);
+
+        allow delete: if isSignedIn() && isValidGroupCode(groupId) && isGroupMember(groupId);
+      }
+
+      match /settlements/{requestId} {
+        allow get, list: if isSignedIn() && isValidGroupCode(groupId) && isGroupMember(groupId);
+
+        allow create: if isSignedIn() &&
+                         isValidGroupCode(groupId) &&
+                         isValidId(requestId) &&
+                         isGroupMember(groupId) &&
+                         incoming().createdByUid == request.auth.uid &&
+                         (
+                           incoming().status == 'PENDING' ||
+                           (incoming().status == 'APPROVED' && request.auth.uid == incoming().toUid)
+                         ) &&
+                         incoming().keys().hasAll(['groupId', 'fromUid', 'fromName', 'toUid', 'toName', 'amount', 'note', 'status', 'createdByUid', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['groupId', 'fromUid', 'fromName', 'fromAvatarData', 'toUid', 'toName', 'toAvatarData', 'amount', 'receiptData', 'note', 'status', 'createdByUid', 'createdAt', 'updatedAt']) &&
+                         isValidSettlement(incoming(), groupId);
+
+        allow update: if isSignedIn() &&
+                         isValidGroupCode(groupId) &&
+                         isValidId(requestId) &&
+                         isGroupMember(groupId) &&
+                         request.auth.uid == existing().toUid &&
+                         existing().status == 'PENDING' &&
+                         incoming().status in ['APPROVED', 'REJECTED'] &&
+                         isValidSettlement(incoming(), groupId) &&
+                         incoming().groupId == existing().groupId &&
+                         incoming().fromUid == existing().fromUid &&
+                         incoming().fromName == existing().fromName &&
+                         incoming().toUid == existing().toUid &&
+                         incoming().toName == existing().toName &&
+                         incoming().amount == existing().amount &&
+                         incoming().note == existing().note &&
+                         incoming().createdByUid == existing().createdByUid &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isValidGroupCode(groupId) && isGroupOwner(groupId);
+      }
+    }
+  }
+}

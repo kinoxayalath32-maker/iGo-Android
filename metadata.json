@@ -1,0 +1,6 @@
+{
+  "name": "I GO",
+  "description": "Group expense sharing and real-time bill splitting app with member management, receipt attachments, and automatic settlement calculation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

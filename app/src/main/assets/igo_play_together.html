@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>iGo Play Together</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;800&family=Noto+Sans+Lao:wght@400;600;800&family=Kaushan+Script&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#060822;--line:#3b5bff;--vio:#7c3aed;--pink:#ec4899;--gold:#fbbf24;--tx:#eef1ff;--mut:#9aa6e8;color-scheme:dark}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--tx);font-family:'Prompt','Noto Sans Lao','Noto Sans Thai',system-ui,sans-serif}
+body{min-height:100%}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.scr{display:none;max-width:480px;width:100%;min-height:100vh;margin:0 auto;padding:16px 16px 28px;flex-direction:column;gap:14px;position:relative;overflow-x:hidden;background:var(--bg)}
+.scr.on{display:flex}
+.scr>*{flex-shrink:0}
+:root{--bot:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffd84a' stroke-width='3' stroke-linejoin='round'%3E%3Cg transform='rotate(-22 22 40)'%3E%3Cpath d='M17 6h8v10l5 8v30a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3V24l5-8z'/%3E%3C/g%3E%3Cg transform='rotate(22 42 40)'%3E%3Cpath d='M39 6h8v10l5 8v30a3 3 0 0 1-3 3H37a3 3 0 0 1-3-3V24l5-8z'/%3E%3C/g%3E%3C/svg%3E")}
+.home-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lang{display:flex;gap:6px;justify-content:flex-end}
+.lang button{padding:6px 14px;border-radius:999px;background:#0c1250;border:1.5px solid #3b5bff99;font-weight:700;font-size:.85rem}
+.lang button.on{background:#7c3aed;border-color:#a78bfa}
+.stage,.pile{cursor:pointer}.pile:active{transform:scale(.94)}
+.pc::after{content:"";position:absolute;inset:10px;border:2px solid currentColor;border-radius:12px;opacity:.1;pointer-events:none}
+.scr .item .th,.scr .deck .th,#game.cus .pile{font-size:0;background:#050b30 var(--bot) center/76% no-repeat}
+.btn{border-radius:999px;padding:14px 22px;font-weight:800;font-size:1.1rem;background:linear-gradient(180deg,#6b7bff,#3b3fe0);box-shadow:0 0 22px #3b5bff99}
+.btn.pink{background:linear-gradient(180deg,#f472b6,#db2777);box-shadow:0 0 22px #ec489999}
+.btn:disabled{opacity:.4;box-shadow:none;cursor:default}
+.panel{background:#0c1250;border:1.5px solid #3b5bff99;border-radius:20px;padding:14px;box-shadow:0 0 18px #3b5bff33 inset,0 0 14px #3b5bff33;overflow:hidden}
+.pill{background:#0c1250;border:1.5px solid #3b5bffaa;border-radius:999px;padding:8px 14px;font-weight:600}
+h2{font-size:1.5rem;font-weight:800}
+.mut{color:var(--mut);font-size:.9rem}
+/* home */
+.logo{margin:18px 0 8px;display:flex;align-items:flex-end;gap:14px;justify-content:space-between}
+.logo b{font-size:4rem;font-style:italic;font-weight:800;line-height:1}
+.logo b i{color:var(--gold)}
+.tag{color:#c7d0ff;font-style:italic;text-align:right;transform:rotate(-4deg)}
+.mode{display:flex;align-items:center;gap:14px;padding:18px;border-radius:24px;border:2px solid var(--line);background:linear-gradient(135deg,#101a6a,#08103a);box-shadow:0 0 28px #3b5bff55}
+.mode.p{border-color:var(--pink);background:linear-gradient(135deg,#4a1068,#1a0838);box-shadow:0 0 28px #ec489955}
+.mode .ico{display:none}
+.fan{position:relative;width:104px;height:128px;flex:none}
+.mc{position:absolute;width:64px;height:90px;border-radius:9px;background:#f8fafc;color:#111;font-weight:800;font-size:1.1rem;line-height:1.1;padding:5px 7px;box-shadow:0 0 14px #6b7bffcc;font-style:normal}
+.mc.r{color:#e11d1d}
+.mc:nth-child(1){left:0;top:18px;transform:rotate(-16deg);background:repeating-linear-gradient(45deg,#1e3fd8,#1e3fd8 5px,#2f58ff 5px,#2f58ff 10px)}
+.mc:nth-child(2){left:20px;top:8px;transform:rotate(-2deg)}
+.mc:nth-child(3){left:40px;top:14px;transform:rotate(14deg)}
+.mc.q{background:#14072e;border:3px solid #f472b6;color:#fff;font-size:2.4rem;display:flex;align-items:center;justify-content:center;box-shadow:0 0 14px #ec4899}
+.mode h3{font-size:1.55rem;font-weight:800;line-height:1.2}
+.mode p{margin:6px 0 12px;color:#d8defa}
+#home .logo{display:none}
+#home.scr{padding-top:10px;gap:18px;background:radial-gradient(120% 50% at 85% 0,#2a1590 0,transparent 60%),radial-gradient(100% 40% at 0 100%,#0b30a0 0,transparent 60%),var(--bg)}
+#home>*{position:relative;z-index:1}
+#home::before{content:'';position:absolute;z-index:0;top:0;left:0;width:50%;height:280px;pointer-events:none;background:repeating-linear-gradient(115deg,transparent 0 22px,#7c3aedcc 22px 30px,transparent 30px 46px,#4c1d95aa 46px 52px);-webkit-mask:linear-gradient(160deg,#000,transparent 65%);mask:linear-gradient(160deg,#000,transparent 65%)}
+#home::after{content:'';position:absolute;z-index:0;right:0;bottom:0;width:65%;height:320px;pointer-events:none;background:repeating-linear-gradient(115deg,transparent 0 18px,#fbbf24b0 18px 24px,transparent 24px 44px,#2563ebb0 44px 54px);-webkit-mask:linear-gradient(340deg,#000,transparent 65%);mask:linear-gradient(340deg,#000,transparent 65%)}
+.brand{display:flex;justify-content:space-between;align-items:flex-end;margin:4px 0 2px}
+.bl{position:relative;padding-top:38px}
+.crown{position:absolute;top:2px;left:4px;width:58px;transform:rotate(-14deg);filter:drop-shadow(0 0 8px #fbbf24aa)}
+.wm{display:flex;align-items:flex-end;font-family:'Kaushan Script','Prompt',cursive;line-height:.9}
+.wm i{font-style:normal}
+.wm .w{font-size:5.4rem;color:#fff;transform:rotate(-6deg);margin-right:2px;text-shadow:0 4px 0 #0008}
+.wm .g{font-size:6.6rem;color:#fbbf24;text-shadow:0 5px 0 #92400eaa,0 0 24px #fbbf2455}
+.sub{display:block;font-family:'Kaushan Script',cursive;font-style:normal;color:#a5b4fc;font-size:1.25rem;transform:rotate(-6deg);margin:2px 0 0 54px}
+.tg{position:relative;font-weight:600;font-style:italic;font-size:1.15rem;line-height:1.3;text-align:right;color:#e0e7ff;transform:rotate(-6deg);padding-bottom:10px;margin:0 6px 26px 0}
+.tg::before{content:'✦';position:absolute;top:-16px;right:-12px;color:#fbbf24;font-size:1rem}
+.tg::after{content:'';position:absolute;left:10%;right:0;bottom:0;height:4px;border-radius:4px;background:#fbbf24;transform:skewX(-24deg)}
+.mode{position:relative;gap:4px;padding:22px 16px 22px 10px;min-height:230px;border:2px solid transparent;border-radius:30px;background:linear-gradient(135deg,#0e1c78,#070b33 62%) padding-box,linear-gradient(135deg,#38bdf8,#6366f1 50%,#22d3ee) border-box;box-shadow:0 0 30px #3b5bff77,inset 0 0 44px #1d2fd066}
+.mode.p{border-color:transparent;background:linear-gradient(135deg,#4a1273,#14062e 65%) padding-box,linear-gradient(135deg,#ec4899,#a855f7 50%,#f472b6) border-box;box-shadow:0 0 30px #ec489977,inset 0 0 44px #a21caf66}
+.mode::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at 10% 18%,#fbbf24 0 2px,transparent 3px),radial-gradient(circle at 44% 10%,#22d3ee 0 2px,transparent 3px),radial-gradient(circle at 24% 90%,#a78bfa 0 3px,transparent 4px),radial-gradient(circle at 92% 12%,#fff 0 1.5px,transparent 2.5px)}
+.mode>div:last-child{flex:1;min-width:0}
+.mode h3{font-size:1.7rem}
+.mode h3::after{content:'';display:block;height:4px;width:92%;margin-top:5px;border-radius:4px;background:linear-gradient(90deg,#6366f1,#a5b4fc);transform:skewX(-24deg)}
+.mode.p h3::after{background:linear-gradient(90deg,#ec4899,#f9a8d4)}
+.mode p{font-size:.95rem;line-height:1.45;margin:10px 0 14px}
+.mode .btn{display:block;width:100%;padding:13px 8px;font-size:1.3rem}
+.fan{width:150px;height:190px;margin-left:-6px}
+.mc{width:90px;height:126px;border-radius:12px;font-size:1.5rem;padding:7px 9px}
+.mc:nth-child(1){left:0;top:36px;transform:rotate(-18deg)}
+.mc:nth-child(2){left:30px;top:14px;transform:rotate(-5deg)}
+.mc:nth-child(3){left:58px;top:30px;transform:rotate(13deg)}
+.mode:not(.p) .mc:nth-child(3)::after{content:'♠';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:3.8rem;color:#111}
+.mode.p .mc:nth-child(1){background:linear-gradient(135deg,#22d3ee,#2563eb)}
+.mode.p .mc:nth-child(2){background:linear-gradient(135deg,#f472b6,#be185d)}
+.mc.q{font-size:4.2rem}
+.mc.q::before{content:'♛';position:absolute;top:4px;font-size:1.5rem;color:#fbbf24}
+/* cards */
+.stage{display:flex;justify-content:center;padding:10px 0}
+.pc,.cc{width:min(72vw,300px);aspect-ratio:5/7;background:#f8fafc;border-radius:18px;box-shadow:0 0 0 4px #1b3bff,0 0 38px #3b5bffcc;position:relative;color:#111}
+.pc.red{color:#e11d1d}
+.pc .cn{position:absolute;font-weight:800;font-size:2.1rem;line-height:1;text-align:center}
+.pc .tl{top:14px;left:16px}.pc .br{bottom:14px;right:16px;transform:rotate(180deg)}
+.pc .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:7rem;line-height:1}
+.pc .mid em{font-style:normal;font-size:5.5rem;font-weight:800}
+.cc{display:flex;align-items:center;justify-content:center;text-align:center;padding:26px;font-size:clamp(1.6rem,7vw,2.3rem);font-weight:800;line-height:1.35;color:#0b1030;word-break:break-word}
+.cc.empty,.pc.empty{background:#101a5a;color:var(--mut);font-size:1.2rem;box-shadow:0 0 0 3px #3b5bff66}
+.pop{animation:pop .35s ease-out}
+@keyframes pop{from{transform:translateY(-40px) rotateY(90deg) scale(.9);opacity:0}to{transform:none;opacity:1}}
+.row{display:flex;align-items:center;justify-content:center;gap:18px}
+.pile{width:84px;aspect-ratio:5/7;border-radius:8px;border:3px solid #fff;background:repeating-linear-gradient(45deg,#1e3fd8,#1e3fd8 6px,#2f58ff 6px,#2f58ff 12px);display:flex;align-items:center;justify-content:center;font-size:2rem;box-shadow:0 0 18px #3b5bff}
+.cus .pile{background:#050b30;border-color:#4fe0ff;box-shadow:0 0 18px #4fe0ff}
+.cnt{text-align:center;line-height:1.5}.cnt b{color:#22d3ee;font-size:1.8rem}
+.ctl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-bottom:10px}
+.round{width:76px;height:76px;border-radius:50%;background:#0c1250;border:2px solid var(--vio);font-size:.8rem;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:600}
+.round span{font-size:1.5rem}
+.draw{flex:1;height:84px;font-size:1.3rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1}
+.draw span{font-size:1.7rem}
+.mug{position:absolute;font-size:1.6rem;opacity:.28;pointer-events:none;z-index:0}
+#game>:not(.mug){position:relative;z-index:1}
+/* make */
+.top{display:flex;align-items:center;gap:10px}
+.top .t{flex:1}
+.back{background:#0c1250;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:600;width:fit-content}
+.bar{height:12px;border-radius:9px;background:#2a3bb0;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#a78bfa,#f472b6);width:0;transition:width .3s}
+textarea,.qin,.ninp{width:100%;font:inherit;color:var(--tx);background:#0a1040;border:1.5px solid #4a5cff99;border-radius:12px;padding:10px}
+textarea{height:78px;resize:none}
+.qin{width:70px;text-align:center}
+.qrow{display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:10px}
+.sq{width:48px;height:44px;border-radius:12px;background:linear-gradient(180deg,#8b5cf6,#6d28d9);font-size:1.5rem;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;justify-content:center}
+.chips button{min-width:44px;padding:8px 10px;border-radius:10px;background:#0a1040;border:1.5px solid #4a5cff99;font-weight:600}
+.chips button.on{background:#7c3aed;border-color:#a78bfa}
+#list{margin-top:8px;max-height:320px;overflow-y:auto;overscroll-behavior:contain;background:#0c1250}
+.item{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #3b5bff44;background:#0c1250}
+.item .th{width:38px;height:50px;border-radius:6px;border:2px solid #4fe0ff;background:#050b30;display:flex;align-items:center;justify-content:center;flex:none}
+.item .tx{flex:1;min-width:0}.item .tx div{font-weight:600;word-break:break-word}
+.badge{display:inline-block;background:#5b2fd0;border-radius:999px;padding:1px 10px;font-size:.85rem;margin-top:3px}
+.ib{width:40px;height:40px;border-radius:10px;background:#0a1040;border:1.5px solid #4a5cff99;flex:none}
+.ib.del{border-color:#ef4444aa}
+.sw{display:flex;align-items:center;gap:6px;font-size:.85rem;background:#0a1040;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px}
+.make-foot{display:flex;flex-direction:column;gap:10px;padding:6px 0 8px;background:var(--bg);position:relative;z-index:2}
+/* history */
+.deck{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;border:2px solid var(--line);background:#071054;box-shadow:0 0 16px #3b5bff55}
+.deck .th{width:56px;height:76px;border-radius:8px;border:3px solid #4fe0ff;background:#050b30;display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex:none}
+.deck .in{flex:1;min-width:0}.deck .in b{font-size:1.15rem}
+.deck .play{background:linear-gradient(180deg,#8b5cf6,#6d28d9);border-radius:12px;padding:10px 12px;font-weight:700}
+.deck .del{background:#0a1040;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.deck .del.c{background:#b91c1c;border-color:#ef4444}
+/* modal */
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+.modal.on{display:flex}
+.box{background:#0b1244;border:2px solid var(--vio);border-radius:20px;padding:18px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px;box-shadow:0 0 30px #7c3aed88}
+.box .bt{display:flex;gap:10px}.box .bt button{flex:1;padding:12px}
+.empty-note{text-align:center;color:var(--mut);padding:20px}
+</style>
+</head>
+<body>
+
+<section id="home" class="scr on">
+  <div class="home-top">
+    <button class="back u" onclick="exitToApp()">‹ I GO</button>
+    <div class="lang" id="lang"><button data-l="th" onclick="setLang('th')">ไทย</button><button data-l="lo" onclick="setLang('lo')">ລາວ</button><button data-l="en" onclick="setLang('en')">EN</button></div>
+  </div>
+  <div class="brand"><div class="bl"><svg class="crown" viewBox="0 0 64 44" fill="none" stroke="#fbbf24" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M6 36 10 10 24 24 32 6 40 24 54 10 58 36Z"/><path d="M8 42h48"/></svg><div class="wm"><i class="w">i</i><i class="g">Go</i></div><em class="sub">Play Together</em></div><div class="tg">เล่นด้วยกัน<br>สนุกกว่าเดิม!</div></div>
+  <div class="logo"><b>👑<br><span style="color:#fff">i</span><i>Go</i></b><div class="tag">เล่นด้วยกัน<br>สนุกกว่าเดิม!</div></div>
+  <div class="mode p"><div class="fan"><i class="mc"></i><i class="mc"></i><i class="mc q">?</i></div>
+    <div class="ico">❓</div>
+    <div><h3>การ์ดสร้างเอง</h3><p>เขียนคำสั่งหรือภารกิจของคุณเอง สูงสุด <b style="color:#f472b6">60</b> ใบ</p><button class="btn pink" onclick="go('make')">▶ เล่น</button></div>
+  </div>
+  <div class="mode"><div class="fan"><i class="mc"></i><i class="mc r">K<br>♥</i><i class="mc">A<br>♠</i></div>
+    <div class="ico">🂡</div>
+    <div><h3>♠ จั่วไพ่</h3><p>จั่วไพ่จากสำรับทีละใบ เล่นง่าย เล่นได้ทันที</p><button class="btn" onclick="startStd()">▶ เล่น</button></div>
+  </div>
+</section>
+
+<section id="game" class="scr">
+  <div class="top"><button class="back" onclick="gameBack()">‹ ย้อนกลับ</button></div>
+  <div class="stage" id="stage" onclick="draw()"></div><div class="mut" style="text-align:center">แตะที่การ์ดหรือกดปุ่มจั่วเพื่อจั่วไพ่</div>
+  <div class="row"><div class="pile" id="pile" onclick="draw()"></div><div class="pill cnt" id="cnt"></div></div>
+  <div class="ctl">
+    <button class="round" onclick="undo()"><span>↩</span>ย้อนกลับ</button>
+    <button class="btn draw" id="drawBtn" onclick="draw()"></button>
+    <button class="round" onclick="reset()"><span>⟳</span>รีเซ็ตไพ่</button>
+  </div>
+</section>
+
+<section id="make" class="scr">
+  <div class="top"><button class="back" onclick="go('home')">‹</button><div class="t"><h2>✨ สร้างการ์ด</h2><div class="mut">สร้างการ์ดของคุณเองได้ตามต้องการ</div></div><button class="back" onclick="go('hist')">📁 ประวัติการ์ด</button></div>
+  <div class="panel"><div style="font-size:1.4rem;font-weight:800">เหลือ <span id="left" style="font-size:2.4rem">60</span> ใบ</div><div class="bar"><i id="barI"></i></div><div class="mut">คุณสามารถสร้างการ์ดได้สูงสุด 60 ใบ ไม่จำเป็นต้องสร้างให้ครบ 60 ใบ</div></div>
+  <div class="panel" style="display:flex;justify-content:space-between;align-items:center"><b>✏️ สำหรับเริ่มต้น</b><button class="btn" style="padding:8px 16px;font-size:.95rem" onclick="loadStarter()">ชุดมาตรฐาน ›</button></div>
+  <div class="panel"><b>✏️ คุณอยากให้การ์ดเขียนว่าอะไร?</b><textarea id="txt" maxlength="50" placeholder="เช่น ให้คนทางซ้ายดื่ม 2 แก้ว" style="margin-top:8px" oninput="cc()"></textarea><div class="mut" style="text-align:right" id="tc">0/50</div></div>
+  <div class="panel"><b>🎴 จำนวนการ์ด</b>
+    <div class="qrow" style="margin-top:8px"><button class="sq" onclick="setQ(q-1)">−</button><input class="qin" id="qin" type="number" inputmode="numeric" value="1" onchange="setQ(+this.value)"><button class="sq" onclick="setQ(q+1)">+</button></div>
+    <div class="chips" id="chips"></div>
+    <button class="btn" style="width:100%" id="okBtn" onclick="addItem()">✔ ตกลง</button></div>
+  <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>🎴 ตัวอย่างการ์ดที่สร้างเสร็จ</b><label class="sw"><input type="checkbox" id="hide" onchange="renderList()"> ซ่อนการ์ด</label></div><div id="list"></div></div>
+  <div class="make-foot">
+    <button class="btn" id="startBtn" style="width:100%;font-size:1.5rem;padding:18px" onclick="startCustom()">▶ เริ่มเล่น</button>
+    <div class="mut" style="text-align:center">(สร้างการ์ดอย่างน้อย 1 ใบ)</div>
+  </div>
+</section>
+
+<section id="hist" class="scr">
+  <div class="top"><button class="back" onclick="go('make')">‹</button><div class="t"><h2>🎴 กองการ์ดที่เคยเล่น</h2><div class="mut">ดูและเล่นกองการ์ดที่คุณเคยสร้างไว้</div></div></div>
+  <div id="decks" style="display:flex;flex-direction:column;gap:12px"></div>
+</section>
+
+<div class="modal" id="modal"><div class="box"><h3 id="mt"></h3><input class="ninp" id="mi" maxlength="20"><div class="bt"><button class="btn" style="background:#1a2160;box-shadow:none" onclick="closeM()">ยกเลิก</button><button class="btn" id="mo">ตกลง</button></div></div></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const li=()=>lang==='lo'?0:1,PRE=/^[^ก-๛0-9A-Za-z“(]*/;
+const urlLang=new URLSearchParams(location.search).get('lang');
+let lang='th';try{lang=urlLang||localStorage.getItem('igo_lang')||'th'}catch(e){}
+const D={
+'เล่นด้วยกัน':['ຫຼິ້ນນຳກັນ','Play together'],
+'สนุกกว่าเดิม!':['ມ່ວນກວ່າເກົ່າ!','More fun than ever!'],
+'จั่วไพ่':['ຈົ່ວໄພ່','Draw Cards'],
+'จั่วไพ่จากสำรับทีละใบ เล่นง่าย เล่นได้ทันที':['ຈົ່ວໄພ່ຈາກສຳຫຼັບເທື່ອລະໃບ ຫຼິ້ນງ່າຍ ຫຼິ້ນໄດ້ທັນທີ','Draw one card at a time. Easy to play, start right away.'],
+'เล่น':['ຫຼິ້ນ','Play'],
+'การ์ดสร้างเอง':['ກາດສ້າງເອງ','Custom Cards'],
+'เขียนคำสั่งหรือภารกิจของคุณเอง สูงสุด':['ຂຽນຄຳສັ່ງ ຫຼື ພາລະກິດຂອງເຈົ້າເອງ ສູງສຸດ','Write your own dares and commands, up to'],
+'‹ ย้อนกลับ':['‹ ກັບຄືນ','‹ Back'],
+'ย้อนกลับ':['ຍ້ອນກັບ','Undo'],
+'รีเซ็ตไพ่':['ຣີເຊັດໄພ່','Reset'],
+'จั่ว':['ຈົ່ວ','Draw'],
+'แตะที่การ์ดหรือกดปุ่มจั่วเพื่อจั่วไพ่':['ແຕະທີ່ກາດ ຫຼື ກົດປຸ່ມຈົ່ວເພື່ອຈົ່ວໄພ່','Tap the card or the Draw button'],
+'สำหรับไพ่':['ສຳລັບໄພ່','Deck'],
+'การ์ดกองสุ่ม':['ກາດກອງສຸ່ມ','Random deck'],
+'แตะที่การ์ดเพื่อจั่ว':['ແຕະທີ່ກາດເພື່ອຈົ່ວ','Tap the card to draw'],
+'ไม่มีการ์ด':['ບໍ່ມີກາດ','No cards'],
+'สร้างการ์ด':['ສ້າງກາດ','Create Cards'],
+'สร้างการ์ดของคุณเองได้ตามต้องการ':['ສ້າງກາດຂອງເຈົ້າເອງໄດ້ຕາມຕ້ອງການ','Make your own cards, your way'],
+'ประวัติการ์ด':['ປະຫວັດກາດ','Deck history'],
+'คุณสามารถสร้างการ์ดได้สูงสุด 60 ใบ ไม่จำเป็นต้องสร้างให้ครบ 60 ใบ':['ເຈົ້າສ້າງກາດໄດ້ສູງສຸດ 60 ໃບ ບໍ່ຈຳເປັນຕ້ອງສ້າງໃຫ້ຄົບ 60 ໃບ','You can create up to 60 cards. Filling all 60 is optional.'],
+'สำหรับเริ่มต้น':['ສຳລັບເລີ່ມຕົ້ນ','Quick start'],
+'ชุดมาตรฐาน ›':['ຊຸດມາດຕະຖານ ›','Standard set ›'],
+'คุณอยากให้การ์ดเขียนว่าอะไร?':['ເຈົ້າຢາກໃຫ້ກາດຂຽນວ່າແນວໃດ?','What should the card say?'],
+'เช่น ให้คนทางซ้ายดื่ม 2 แก้ว':['ເຊັ່ນ ໃຫ້ຄົນທາງຊ້າຍດື່ມ 2 ຈອກ','e.g. Person on your left drinks 2'],
+'จำนวนการ์ด':['ຈຳນວນກາດ','Number of cards'],
+'ตกลง':['ຕົກລົງ','OK'],
+'บันทึกการแก้ไข':['ບັນທຶກການແກ້ໄຂ','Save changes'],
+'ตัวอย่างการ์ดที่สร้างเสร็จ':['ກາດທີ່ສ້າງແລ້ວ','Your cards'],
+'ซ่อนการ์ด':['ເຊື່ອງກາດ','Hide cards'],
+'ยังไม่มีการ์ด':['ຍັງບໍ່ມີກາດ','No cards yet'],
+'เริ่มเล่น':['ເລີ່ມຫຼິ້ນ','Start playing'],
+'(สร้างการ์ดอย่างน้อย 1 ใบ)':['(ສ້າງກາດຢ່າງໜ້ອຍ 1 ໃບ)','(Create at least 1 card)'],
+'กองการ์ดที่เคยเล่น':['ກອງກາດທີ່ເຄີຍຫຼິ້ນ','Played decks'],
+'ดูและเล่นกองการ์ดที่คุณเคยสร้างไว้':['ເບິ່ງ ແລະ ຫຼິ້ນກອງກາດທີ່ເຈົ້າເຄີຍສ້າງໄວ້','View and play the decks you made'],
+'ลบ':['ລຶບ','Delete'],
+'ยืนยัน':['ຢືນຢັນ','Confirm'],
+'ยังไม่มีกองการ์ดที่บันทึกไว้':['ຍັງບໍ່ມີກອງກາດທີ່ບັນທຶກໄວ້','No saved decks yet'],
+'สร้างการ์ดแล้วกด “เริ่มเล่น” เพื่อบันทึก':['ສ້າງກາດແລ້ວກົດ “ເລີ່ມຫຼິ້ນ” ເພື່ອບັນທຶກ','Create cards and tap “Start playing” to save'],
+'ตั้งชื่อกองการ์ด':['ຕັ້ງຊື່ກອງກາດ','Name your deck'],
+'เปลี่ยนชื่อกองการ์ด':['ປ່ຽນຊື່ກອງກາດ','Rename deck'],
+'ยกเลิก':['ຍົກເລີກ','Cancel'],
+'ชุดที่':['ຊຸດທີ','Deck'],
+'คนที่ได้ใบนี้ ดื่ม 1 ช็อต':['ຄົນທີ່ໄດ້ໃບນີ້ ດື່ມ 1 ຊັອດ','Whoever gets this card drinks 1 shot'],
+'ให้คนทางซ้ายดื่ม 2 แก้ว':['ໃຫ້ຄົນທາງຊ້າຍດື່ມ 2 ຈອກ','Person on your left drinks 2'],
+'เลือกคนหนึ่งดื่มเหล้าทางขวา':['ເລືອກຄົນໜຶ່ງດື່ມເຫຼົ້າທາງຂວາ','Pick someone on your right to drink'],
+'ให้คนขวาพูดคำว่า “ชอบคุณ”':['ໃຫ້ຄົນຂວາເວົ້າຄຳວ່າ “ມັກເຈົ້າ”','Person on your right says “I like you”'],
+'เปลี่ยนที่นั่งกับคนที่อยู่ตรงข้าม':['ປ່ຽນບ່ອນນັ່ງກັບຄົນທີ່ຢູ່ກົງກັນຂ້າມ','Swap seats with the person opposite'],
+'ทุกคนดื่มพร้อมกัน':['ທຸກຄົນດື່ມພ້ອມກັນ','Everyone drinks together'],
+'เล่าความลับ 1 เรื่อง':['ເລົ່າຄວາມລັບ 1 ເລື່ອງ','Tell one secret'],
+'ผู้หญิงดื่ม 1 ช็อต':['ຜູ້ຍິງດື່ມ 1 ຊັອດ','Girls drink 1 shot'],
+'ผู้ชายดื่ม 1 ช็อต':['ຜູ້ຊາຍດື່ມ 1 ຊັອດ','Guys drink 1 shot'],
+'เพื่อนซ้ายและขวาดื่มด้วย':['ໝູ່ຊ້າຍ ແລະ ຂວາດື່ມນຳ','Friends on both sides drink too'],
+'ไพ่รอด! ไม่ต้องดื่ม 1 ครั้ง':['ກາດລອດ! ບໍ່ຕ້ອງດື່ມ 1 ເທື່ອ','Safe card! Skip 1 drink'],
+'ห้ามพูดคำว่า “ไม่” จนกว่าจะถึงรอบหน้า':['ຫ້າມເວົ້າຄຳວ່າ “ບໍ່” ຈົນກວ່າຈະຮອດຮອບໜ້າ','Don’t say “no” until your next turn'],
+'ชนแก้วกับคนข้างๆ แล้วดื่ม':['ຊົນຈອກກັບຄົນຂ້າງໆ ແລ້ວດື່ມ','Clink glasses with your neighbor and drink']
+};
+const TK=[['เล่นล่าสุด',['ຫຼິ້ນຫຼ້າສຸດ','Last played']],['ซ่อนอยู่',['ເຊື່ອງຢູ່','Hidden']],['รายการ',['ລາຍການ','items']],['เหลือ',['ເຫຼືອ','Left']],['ใบ',['ໃບ','cards']]];
+const T=s=>lang==='th'?s:(D[s]||[])[li()]||s;
+function tn(n){const p=n.parentElement;if(!p||p.closest('.u,script,style,textarea'))return;
+ const o=n.__o??(n.__o=n.nodeValue);let r=o;
+ if(lang!=='th'){const s=o.trim();let pre='',d=D[s];if(!d){pre=s.match(PRE)[0];d=D[s.slice(pre.length)]}
+  r=d?o.replace(s,()=>pre+d[li()]):TK.reduce((a,[k,v])=>a.split(k).join(v[li()]),o)}
+ if(r!==n.nodeValue)n.nodeValue=r}
+function tr(r){const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())tn(n)}
+function setLang(l,notify=true){
+  lang=l;
+  try{localStorage.setItem('igo_lang',l)}catch(e){}
+  document.documentElement.lang=l;
+  document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));
+  $('#txt').placeholder=T('เช่น ให้คนทางซ้ายดื่ม 2 แก้ว');
+  tr(document.body);
+  if(notify){try{window.AndroidGameBridge?.onLanguageChanged(l)}catch(e){}}
+}
+function exitToApp(){try{window.AndroidGameBridge?.exitGame()}catch(e){}}
+window.handleAndroidBack=function(){
+  if($('#modal').classList.contains('on')){closeM();return 'handled'}
+  if($('#game').classList.contains('on')){gameBack();return 'handled'}
+  if($('#hist').classList.contains('on')){go('make');return 'handled'}
+  if($('#make').classList.contains('on')){go('home');return 'handled'}
+  return 'exit';
+};
+let mem=[];
+const load=()=>{try{return JSON.parse(localStorage.getItem('igo_decks')||'[]')}catch(e){return mem}};
+const save=d=>{mem=d;try{localStorage.setItem('igo_decks',JSON.stringify(d))}catch(e){}};
+function go(id){document.querySelectorAll('.scr').forEach(e=>{e.classList.toggle('on',e.id===id);if(e.id===id)e.scrollTop=0});window.scrollTo(0,0);if(id==='make')renderMake();if(id==='hist')renderHist()}
+
+/* ---------- game engine (shared) ---------- */
+let G={mode:'std',deck:[],drawn:[],back:'home',deckId:null};
+const SU=['♠','♥','♦','♣'],RK=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+function openGame(mode,cards,back){
+  G={mode,deck:shuffle(cards),drawn:[],back,all:cards,deckId:G.deckId};
+  const g=$('#game');g.classList.toggle('cus',mode==='cus');
+  g.querySelectorAll('.mug').forEach(e=>e.remove());
+  if(mode==='cus')for(let i=0;i<14;i++){const m=document.createElement('span');m.className='mug';m.textContent='🍺';m.style.cssText=`left:${Math.random()*92}%;top:${Math.random()*95}%;transform:rotate(${Math.random()*40-20}deg)`;g.appendChild(m)}
+  $('#pile').textContent=mode==='std'?'♠':'🍻';
+  $('#drawBtn').innerHTML=mode==='std'?'<span>🂠</span>จั่ว':'<span>🍻</span>จั่ว';
+  go('game');rr(false);
+}
+function cardHTML(c,anim){
+  if(G.mode==='cus'){const m=c.match(/(ดื่ม|ດື່ມ|drink)/i),i=m?m.index:0,h=m?(i>0?esc(c.slice(0,i))+'<br>':'')+'<span style="color:#e11d1d">'+esc(c.slice(i))+'</span>':esc(c);return `<div class="cc u ${anim?'pop':''}">${h}</div>`}
+  const f='JQK'.includes(c.r);
+  return `<div class="pc ${c.red?'red':''} ${anim?'pop':''}"><div class="cn tl">${c.r}<br>${c.s}</div><div class="mid">${f?'<em>'+c.r+'</em>':''}<span>${c.s}</span></div><div class="cn br">${c.r}<br>${c.s}</div></div>`;
+}
+function rr(anim){
+  const last=G.drawn[G.drawn.length-1];
+  $('#stage').innerHTML=last!==undefined?cardHTML(last,anim):`<div class="${G.mode==='cus'?'cc':'pc'} empty" style="display:flex;align-items:center;justify-content:center;text-align:center;padding:20px">${G.deck.length?'แตะที่การ์ดเพื่อจั่ว':'ไม่มีการ์ด'}</div>`;
+  $('#cnt').innerHTML=`${G.mode==='std'?'♠ สำหรับไพ่':'🍻 การ์ดกองสุ่ม'}<br>เหลือ <b>${G.deck.length}</b> ใบ`;
+  $('#drawBtn').disabled=!G.deck.length;
+  $('#pile').style.visibility=G.deck.length?'visible':'hidden';
+}
+function draw(){if(!G.deck.length)return;G.drawn.push(G.deck.pop());rr(true)}
+function undo(){if(!G.drawn.length)return;G.deck.push(G.drawn.pop());rr(false)}
+function reset(){G.deck=shuffle([...G.deck,...G.drawn]);G.drawn=[];rr(false)}
+function gameBack(){go(G.back)}
+
+/* ---------- standard deck ---------- */
+function startStd(){const c=[];SU.forEach(s=>RK.forEach(r=>c.push({r,s,red:s==='♥'||s==='♦'})));G.deckId=null;openGame('std',c,'home')}
+
+/* ---------- custom maker ---------- */
+const MAX=60;
+let items=[],q=1,editIdx=-1;
+const STARTER=[['คนที่ได้ใบนี้ ดื่ม 1 ช็อต',6],['ให้คนทางซ้ายดื่ม 2 แก้ว',5],['เลือกคนหนึ่งดื่มเหล้าทางขวา',3],['ให้คนขวาพูดคำว่า “ชอบคุณ”',2],['เปลี่ยนที่นั่งกับคนที่อยู่ตรงข้าม',2],['ทุกคนดื่มพร้อมกัน',4],['เล่าความลับ 1 เรื่อง',4],['ผู้หญิงดื่ม 1 ช็อต',3],['ผู้ชายดื่ม 1 ช็อต',3],['เพื่อนซ้ายและขวาดื่มด้วย',4],['ไพ่รอด! ไม่ต้องดื่ม 1 ครั้ง',3],['ห้ามพูดคำว่า “ไม่” จนกว่าจะถึงรอบหน้า',3],['ชนแก้วกับคนข้างๆ แล้วดื่ม',4]].map(([text,n])=>({text,n}));
+const used=()=>items.reduce((a,b,i)=>a+(i===editIdx?0:b.n),0);
+const left=()=>MAX-used();
+function renderMake(){
+  $('#left').textContent=left();$('#barI').style.width=(used()/MAX*100)+'%';
+  $('#chips').innerHTML=[1,2,3,5,10,20,30,40,60].map(n=>`<button class="${n===q?'on':''}" onclick="setQ(${n})">${n}</button>`).join('');
+  $('#qin').value=q;$('#okBtn').textContent=editIdx>=0?'✔ บันทึกการแก้ไข':'✔ ตกลง';
+  $('#startBtn').disabled=!items.length&&!$('#txt').value.trim();renderList();
+}
+function setQ(n){q=Math.max(1,Math.min(n||1,Math.max(left(),1)));renderMake()}
+function cc(){$('#tc').textContent=$('#txt').value.length+'/50';$('#startBtn').disabled=!items.length&&!$('#txt').value.trim()}
+function addItem(){
+  const t=$('#txt').value.trim();
+  if(!t){$('#txt').focus();return}
+  if(left()<1)return;
+  const n=Math.min(q,left());
+  if(editIdx>=0){items[editIdx]={text:t,n};editIdx=-1}else items.push({text:t,n});
+  $('#txt').value='';cc();q=1;renderMake();
+}
+function renderList(){
+  const hide=$('#hide').checked;
+  $('#list').innerHTML=!items.length?'<div class="empty-note">ยังไม่มีการ์ด</div>':hide?`<div class="empty-note">ซ่อนอยู่ (${items.length} รายการ)</div>`:items.map((it,i)=>`<div class="item"><div class="th">🍻</div><div class="tx"><div class="u">${esc(it.text)}</div><span class="badge">${it.n} ใบ</span></div><button class="ib" onclick="editItem(${i})">✏️</button><button class="ib del" onclick="delItem(${i})">🗑️</button></div>`).join('');
+}
+function editItem(i){editIdx=i;$('#txt').value=items[i].text;cc();q=items[i].n;renderMake();$('#txt').focus()}
+function delItem(i){items.splice(i,1);if(editIdx===i)editIdx=-1;else if(editIdx>i)editIdx--;renderMake()}
+const ST=[
+['คนที่ได้ใบนี้ ดื่ม 1 แก้ว','ຄົນທີ່ໄດ້ໃບນີ້ ດື່ມ 1 ແກ້ວ','Whoever gets this card drinks 1 glass',3],
+['คนทางซ้ายดื่ม 1 แก้ว','ຄົນທາງຊ້າຍດື່ມ 1 ແກ້ວ','Person on your left drinks 1 glass',3],
+['คนทางขวาดื่ม 1 แก้ว','ຄົນທາງຂວາດື່ມ 1 ແກ້ວ','Person on your right drinks 1 glass',3],
+['คนที่ 3 ทางขวานับจากคุณดื่ม 1 แก้ว','ຄົນທີ 3 ທາງຂວານັບຈາກເຈົ້າດື່ມ 1 ແກ້ວ','The 3rd person to your right drinks 1 glass',3],
+['คนที่ 2 ทางซ้ายดื่ม 2 แก้ว','ຄົນທີ 2 ທາງຊ້າຍດື່ມ 2 ແກ້ວ','The 2nd person to your left drinks 2 glasses',2],
+['หอมแก้มคนข้างซ้าย ถ้าไม่ทำ ดื่ม 1 แก้ว','ຈູບແກ້ມຄົນຂ້າງຊ້າຍ ຖ້າບໍ່ເຮັດ ດື່ມ 1 ແກ້ວ','Kiss the cheek of the person on your left, or drink 1 glass',3],
+['กอดคนข้างขวา ถ้าไม่ทำ ดื่ม 2 แก้ว','ກອດຄົນຂ້າງຂວາ ຖ້າບໍ່ເຮັດ ດື່ມ 2 ແກ້ວ','Hug the person on your right, or drink 2 glasses',2],
+['ทำเสียงสัตว์ให้เพื่อนทาย ถ้าไม่มีใครทายถูก ดื่ม 1 แก้ว','ເຮັດສຽງສັດໃຫ້ໝູ່ທາຍ ຖ້າບໍ່ມີໃຜທາຍຖືກ ດື່ມ 1 ແກ້ວ','Do an animal sound for others to guess. If nobody gets it, drink 1 glass',2],
+['ทุกคนดื่มพร้อมกัน 1 แก้ว','ທຸກຄົນດື່ມພ້ອມກັນ 1 ແກ້ວ','Everyone drinks 1 glass together',3],
+['ผู้ชายทุกคนดื่ม 1 แก้ว','ຜູ້ຊາຍທຸກຄົນດື່ມ 1 ແກ້ວ','All guys drink 1 glass',2],
+['ผู้หญิงทุกคนดื่ม 1 แก้ว','ຜູ້ຍິງທຸກຄົນດື່ມ 1 ແກ້ວ','All girls drink 1 glass',2],
+['คนที่ใส่เสื้อสีเข้มที่สุดดื่ม 1 แก้ว','ຄົນທີ່ໃສ່ເສື້ອສີເຂັ້ມທີ່ສຸດດື່ມ 1 ແກ້ວ','Whoever wears the darkest shirt drinks 1 glass',2],
+['คนที่อายุน้อยที่สุดดื่ม 1 แก้ว','ຄົນທີ່ອາຍຸນ້ອຍທີ່ສຸດດື່ມ 1 ແກ້ວ','The youngest person drinks 1 glass',2],
+['คนที่อายุมากที่สุดดื่ม 1 แก้ว','ຄົນທີ່ອາຍຸຫຼາຍທີ່ສຸດດື່ມ 1 ແກ້ວ','The oldest person drinks 1 glass',2],
+['คนที่เพิ่งเช็กโทรศัพท์ล่าสุดดื่ม 1 แก้ว','ຄົນທີ່ເຊັກໂທລະສັບຫຼ້າສຸດດື່ມ 1 ແກ້ວ','Whoever checked their phone last drinks 1 glass',2],
+['เล่าความลับ 1 เรื่อง ถ้าไม่เล่า ดื่ม 2 แก้ว','ເລົ່າຄວາມລັບ 1 ເລື່ອງ ຖ້າບໍ່ເລົ່າ ດື່ມ 2 ແກ້ວ','Tell one secret, or drink 2 glasses',3],
+['ชมคนฝั่งตรงข้าม 1 ประโยค ถ้าไม่ชม ดื่ม 1 แก้ว','ຊົມຄົນຝັ່ງກົງກັນຂ້າມ 1 ປະໂຫຍກ ຖ້າບໍ່ຊົມ ດື່ມ 1 ແກ້ວ','Compliment someone across from you, or drink 1 glass',3],
+['เลือกคนหนึ่งคนมาดื่มด้วยกัน 1 แก้ว','ເລືອກຄົນໜຶ່ງຄົນມາດື່ມນຳກັນ 1 ແກ້ວ','Pick someone to drink 1 glass with you',3],
+['ชนแก้วกับคนข้างๆ แล้วดื่มคนละ 1 แก้ว','ຊົນແກ້ວກັບຄົນຂ້າງໆ ແລ້ວດື່ມຄົນລະ 1 ແກ້ວ','Clink with your neighbor, then each drinks 1 glass',3],
+['แลกที่นั่งกับคนตรงข้าม ถ้าไม่แลก ดื่ม 1 แก้ว','ປ່ຽນບ່ອນນັ່ງກັບຄົນກົງກັນຂ້າມ ຖ້າບໍ່ປ່ຽນ ດື່ມ 1 ແກ້ວ','Swap seats with the person opposite, or drink 1 glass',2],
+['เต้น 5 วินาที ถ้าไม่เต้น ดื่ม 2 แก้ว','ເຕັ້ນ 5 ວິນາທີ ຖ້າບໍ່ເຕັ້ນ ດື່ມ 2 ແກ້ວ','Dance for 5 seconds, or drink 2 glasses',2],
+['พูดคำว่า “ชอบคุณ” กับคนข้างขวา ถ้าไม่พูด ดื่ม 1 แก้ว','ເວົ້າຄຳວ່າ “ມັກເຈົ້າ” ກັບຄົນຂ້າງຂວາ ຖ້າບໍ່ເວົ້າ ດື່ມ 1 ແກ້ວ','Tell the person on your right “I like you”, or drink 1 glass',2],
+['ห้ามพูดคำว่า “ไม่” จนถึงรอบหน้า ใครเผลอพูด ดื่ม 1 แก้ว','ຫ້າມເວົ້າຄຳວ່າ “ບໍ່” ຈົນຮອດຮອບໜ້າ ໃຜເຜີນເວົ້າ ດື່ມ 1 ແກ້ວ','No saying “no” until your next turn. Slip up and drink 1 glass',2],
+['ไพ่รอด! เก็บไว้ใช้ยกเว้นการดื่ม 1 ครั้ง','ກາດລອດ! ເກັບໄວ້ໃຊ້ຍົກເວັ້ນການດື່ມ 1 ເທື່ອ','Safe card! Keep it to skip 1 drink',2],
+['สลับแก้วกับคนข้างซ้าย แล้วดื่มคนละ 1 แก้ว','ສະລັບແກ້ວກັບຄົນຂ້າງຊ້າຍ ແລ້ວດື່ມຄົນລະ 1 ແກ້ວ','Swap glasses with the person on your left, then each drinks 1 glass',2]
+];
+const QT=[2,2,2,2,1,2,1,1,2,1,1,1,1,2,2,3,3,3,3,2,2,2,2,8,2];
+const SAFE=[['ไพ่พัก! รอบนี้ทุกคนรอด','ກາດພັກ! ຮອບນີ້ທຸກຄົນລອດ','Break card! Everyone is safe this round',4],['ช่วยเพื่อน! เลือกคน 1 คนให้รอด 1 ครั้ง','ຊ່ວຍໝູ່! ເລືອກຄົນ 1 ຄົນໃຫ້ລອດ 1 ເທື່ອ','Help a friend! Pick 1 person to be safe once',3]];
+function loadStarter(){const k=lang==='lo'?1:lang==='en'?2:0;items=[...ST,...SAFE].map((x,i)=>({text:x[k],n:i<25?QT[i]:x[3]}));editIdx=-1;renderMake()}
+const expand=its=>its.flatMap(it=>Array(it.n).fill(it.text));
+function startCustom(){
+  if($('#txt').value.trim()&&left()>0)addItem();if(!items.length)return;
+  const d=load();
+  ask('ตั้งชื่อกองการ์ด',T('ชุดที่')+' '+(d.length+1),name=>{
+    const id=Date.now();d.unshift({id,name,items:items.map(x=>({...x})),last:Date.now()});save(d);
+    G.deckId=id;openGame('cus',expand(items),'make');
+  });
+}
+
+/* ---------- history ---------- */
+const fmt=t=>new Date(t).toLocaleDateString('en-GB');
+const total=its=>its.reduce((a,b)=>a+b.n,0);
+let delArm=null;
+function renderHist(){
+  const d=load();
+  $('#decks').innerHTML=d.length?d.map(k=>`<div class="deck"><div class="th">🍻</div><div class="in"><b class="u">${esc(k.name)}</b> <button class="ib" style="width:30px;height:30px;font-size:.8rem" onclick="renameDeck(${k.id})">✏️</button><div>🎴 ${total(k.items)} ใบ</div><div class="mut">🕒 เล่นล่าสุด ${fmt(k.last)}</div></div><button class="play" onclick="playDeck(${k.id})">▶<br>เล่น</button><button class="del ${delArm===k.id?'c':''}" onclick="delDeck(${k.id})">🗑️<br>${delArm===k.id?'ยืนยัน':'ลบ'}</button></div>`).join(''):'<div class="empty-note">ยังไม่มีกองการ์ดที่บันทึกไว้<br>สร้างการ์ดแล้วกด “เริ่มเล่น” เพื่อบันทึก</div>';
+}
+function playDeck(id){const d=load(),k=d.find(x=>x.id===id);if(!k)return;k.last=Date.now();save(d);G.deckId=id;items=k.items.map(x=>({...x}));openGame('cus',expand(k.items),'hist')}
+function delDeck(id){
+  if(delArm===id){save(load().filter(x=>x.id!==id));delArm=null}else{delArm=id;setTimeout(()=>{if(delArm===id){delArm=null;if($('#hist').classList.contains('on'))renderHist()}},2500)}
+  renderHist();
+}
+function renameDeck(id){const d=load(),k=d.find(x=>x.id===id);ask('เปลี่ยนชื่อกองการ์ด',k.name,n=>{k.name=n;save(d);renderHist()})}
+
+/* ---------- modal ---------- */
+function ask(title,def,cb){
+  $('#mt').textContent=title;$('#mi').value=def;$('#modal').classList.add('on');
+  $('#mo').onclick=()=>{const v=$('#mi').value.trim()||def;closeM();cb(v)};
+  setTimeout(()=>$('#mi').select(),50);
+}
+function closeM(){$('#modal').classList.remove('on')}
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(a=>a.nodeType===3?tn(a):a.nodeType===1&&tr(a)))).observe(document.body,{childList:true,subtree:true});
+setLang(lang,false);
+renderMake();
+</script>
+</body>
+</html>

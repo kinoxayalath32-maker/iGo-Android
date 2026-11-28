@@ -1,0 +1,375 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile containing display name, auto-generated short ID, optional avatar, and activity timestamps.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name shown across groups."
+        },
+        "shortId": {
+          "type": "string",
+          "description": "Auto-generated user ID displayed on profile and member lists."
+        },
+        "avatarData": {
+          "type": "string",
+          "description": "Optional compressed data URI or HTTPS URL for user avatar."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated (FieldValue.serverTimestamp())."
+        },
+        "lastActiveAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of user's latest active session (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "displayName", "shortId", "createdAt", "updatedAt", "lastActiveAt"]
+    },
+    "Group": {
+      "title": "Group",
+      "description": "Expense-sharing group identified by a unique 6-character Group ID.",
+      "type": "object",
+      "properties": {
+        "groupCode": {
+          "type": "string",
+          "description": "Unique 6-character uppercase alphanumeric group code matching document ID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Group display name."
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["LAK", "THB", "USD"],
+          "description": "Currency code for group expenses."
+        },
+        "hasPassword": {
+          "type": "boolean",
+          "description": "Whether joining the group requires entering a password."
+        },
+        "avatarData": {
+          "type": "string",
+          "description": "Optional compressed group profile photo data URI."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the user who created the group."
+        },
+        "memberUids": {
+          "type": "array",
+          "description": "List of member UIDs currently in the group (max 50)."
+        },
+        "memberCount": {
+          "type": "integer",
+          "description": "Number of current members matching memberUids length."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when group was created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest group activity (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "groupCode",
+        "name",
+        "currency",
+        "hasPassword",
+        "ownerId",
+        "memberUids",
+        "memberCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GroupSecret": {
+      "title": "GroupSecret",
+      "description": "Group passcode visible only to joined members and validated server-side on join.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the group owner."
+        },
+        "passcode": {
+          "type": "string",
+          "description": "Group join password."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["ownerId", "passcode", "updatedAt"]
+    },
+    "GroupJoinProof": {
+      "title": "GroupJoinProof",
+      "description": "Per-user join verification document validated against GroupSecret.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID of the joining user."
+        },
+        "passcode": {
+          "type": "string",
+          "description": "Passcode provided by the joining user."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "passcode", "createdAt"]
+    },
+    "GroupMember": {
+      "title": "GroupMember",
+      "description": "Member entry inside a group with profile info and active status.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Member Firebase UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Member display name."
+        },
+        "shortId": {
+          "type": "string",
+          "description": "Member auto-generated User ID."
+        },
+        "avatarData": {
+          "type": "string",
+          "description": "Optional compressed avatar data URI or URL."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["OWNER", "MEMBER"],
+          "description": "Member role within the group."
+        },
+        "activeNow": {
+          "type": "boolean",
+          "description": "Online presence flag while viewing the group."
+        },
+        "lastActiveAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last activity (FieldValue.serverTimestamp())."
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when user joined (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "displayName", "shortId", "role", "activeNow", "lastActiveAt", "joinedAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Shared group expense item with payer, participants, frozen per-bill allocations, and optional receipt.",
+      "type": "object",
+      "properties": {
+        "groupId": {
+          "type": "string",
+          "description": "Parent group ID."
+        },
+        "description": {
+          "type": "string",
+          "description": "Payment description."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Positive expense amount."
+        },
+        "paidByUid": {
+          "type": "string",
+          "description": "UID of the member who paid."
+        },
+        "paidByName": {
+          "type": "string",
+          "description": "Display name of the member who paid."
+        },
+        "paidByAvatarData": {
+          "type": "string",
+          "description": "Optional avatar data URI or URL of the payer."
+        },
+        "participantUids": {
+          "type": "array",
+          "description": "List of member UIDs sharing this expense."
+        },
+        "allocations": {
+          "type": "array",
+          "description": "Frozen per-bill minor-unit and amount allocations per participant."
+        },
+        "receiptData": {
+          "type": "string",
+          "description": "Optional compressed JPEG base64 data URI for the receipt image."
+        },
+        "createdByUid": {
+          "type": "string",
+          "description": "UID of the member who recorded this expense."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when expense was added (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when expense was last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "groupId",
+        "description",
+        "amount",
+        "paidByUid",
+        "paidByName",
+        "participantUids",
+        "allocations",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MemberRemainderStat": {
+      "title": "MemberRemainderStat",
+      "description": "Cumulative proportional remainder rotation statistics per member inside a group.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "opportunityCount": { "type": "integer" },
+        "receivedUnits": { "type": "integer" },
+        "lastReceivedAt": { "type": "integer" },
+        "rotationOrder": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "opportunityCount", "receivedUnits", "lastReceivedAt", "rotationOrder", "updatedAt"]
+    },
+    "BillCalculationHistory": {
+      "title": "BillCalculationHistory",
+      "description": "Immutable calculation audit log for a group expense split.",
+      "type": "object",
+      "properties": {
+        "expenseId": { "type": "string" },
+        "groupCode": { "type": "string" },
+        "originalAmount": { "type": "number" },
+        "totalMinorUnits": { "type": "integer" },
+        "minorUnitsPerMajor": { "type": "integer" },
+        "currency": { "type": "string", "enum": ["LAK", "THB", "USD"] },
+        "participantUids": { "type": "array" },
+        "baseMinorUnits": { "type": "integer" },
+        "remainderMinorUnits": { "type": "integer" },
+        "allocationsSummary": { "type": "string" },
+        "calculatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "expenseId",
+        "groupCode",
+        "originalAmount",
+        "totalMinorUnits",
+        "minorUnitsPerMajor",
+        "currency",
+        "participantUids",
+        "baseMinorUnits",
+        "remainderMinorUnits",
+        "allocationsSummary",
+        "calculatedAt"
+      ]
+    },
+    "SettlementRequest": {
+      "title": "SettlementRequest",
+      "description": "Debt-relief transfer request or settlement between two group members.",
+      "type": "object",
+      "properties": {
+        "groupId": { "type": "string" },
+        "fromUid": { "type": "string" },
+        "fromName": { "type": "string" },
+        "fromAvatarData": { "type": "string" },
+        "toUid": { "type": "string" },
+        "toName": { "type": "string" },
+        "toAvatarData": { "type": "string" },
+        "amount": { "type": "number" },
+        "receiptData": { "type": "string" },
+        "note": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "groupId",
+        "fromUid",
+        "fromName",
+        "toUid",
+        "toName",
+        "amount",
+        "note",
+        "status",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-isolated user profile documents (readable by owner or verified admin)."
+    },
+    "/groups/{groupId}": {
+      "schema": { "$ref": "#/entities/Group" },
+      "description": "Expense-sharing groups keyed by 6-character Group ID."
+    },
+    "/groups/{groupId}/private/{secretDocId}": {
+      "schema": { "$ref": "#/entities/GroupSecret" },
+      "description": "Member-only group passcode configuration."
+    },
+    "/groups/{groupId}/joinProofs/{userId}": {
+      "schema": { "$ref": "#/entities/GroupJoinProof" },
+      "description": "User passcode proof validated on group join."
+    },
+    "/groups/{groupId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/GroupMember" },
+      "description": "Members belonging to a group."
+    },
+    "/groups/{groupId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "Expenses recorded inside a group."
+    },
+    "/groups/{groupId}/remainderStats/{memberId}": {
+      "schema": { "$ref": "#/entities/MemberRemainderStat" },
+      "description": "Remainder rotation statistics per member in the group."
+    },
+    "/groups/{groupId}/calculationHistory/{historyId}": {
+      "schema": { "$ref": "#/entities/BillCalculationHistory" },
+      "description": "Calculation history logs for bills in the group."
+    },
+    "/groups/{groupId}/settlements/{requestId}": {
+      "schema": { "$ref": "#/entities/SettlementRequest" },
+      "description": "Debt relief requests and approved settlements inside a group."
+    }
+  }
+}

@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">I GO</string>
+    <string name="auth_title">ยินดีต้อนรับสู่ I GO</string>
+    <string name="auth_subtitle">หารค่าใช้จ่ายกลุ่มกับเพื่อนแบบเรียลไทม์ ง่าย โปร่งใส และยุติธรรม</string>
+    <string name="sign_in_with_google">เข้าสู่ระบบด้วย Google</string>
+    <string name="setup_name_title">ตั้งชื่อของคุณ</string>
+    <string name="setup_name_subtitle">กรุณาใส่ชื่อที่ต้องการใช้ในแอป</string>
+    <string name="setup_name_hint">ชื่อของคุณ เช่น Mass, ต้น, น้ำ</string>
+    <string name="setup_name_error_empty">กรุณาใส่ชื่อของคุณก่อนดำเนินการต่อ</string>
+    <string name="confirm_ok">ตกลง</string>
+    <string name="create_group_cta">สร้างกลุ่มหารเงิน</string>
+    <string name="create_group_title">สร้างกลุ่มใหม่</string>
+    <string name="create_group_subtitle">สร้างกลุ่มเพื่อจัดการค่าใช้จ่ายร่วมกับเพื่อน</string>
+    <string name="group_name_label">ชื่อกลุ่ม</string>
+    <string name="group_name_hint">เช่น สายกินคนละทาง, ทริปเชียงใหม่</string>
+    <string name="group_id_label">Group ID</string>
+    <string name="reroll_id">สุ่มใหม่</string>
+    <string name="group_password_label">รหัสผ่านกลุ่ม (ไม่บังคับ)</string>
+    <string name="create_group_submit">สร้างกลุ่ม</string>
+    <string name="bill_total_tab">Bill Total</string>
+    <string name="summary_tab">Summary</string>
+    <string name="expenses_added_title">Expenses Added</string>
+    <string name="add_expense_cta">Add Expense</string>
+    <string name="payment_description_label">Payment Description</string>
+    <string name="amount_label">Amount</string>
+    <string name="attach_receipt_label">Attach Receipt / Payment Voucher</string>
+    <string name="select_friend_btn">Select Friend</string>
+    <string name="confirm_btn">Confirm</string>
+    <string name="select_members_title">Select Members</string>
+    <string name="close_btn">Close</string>
+</resources>
